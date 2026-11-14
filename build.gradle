@@ -80,13 +80,13 @@ jar {
     archiveClassifier.set('min') // we want the Uberjar to be distributed, this is the minified version
 }
 
-String packagePath = 'com.magmaguy.shaded'
-
 // Relocating a Package
 shadowJar {
-    dependencies {
-        relocate('org.bstats', packagePath + '.bstats')
-    }
+    // bStats goes under this plugin's own package: a shared name (com.magmaguy.shaded.bstats) would
+    // let Bukkit's cross-plugin class lookup bind BetterFood to another plugin's copy.
+    relocate 'org.bstats', 'com.magmaguy.betterfood.shaded.bstats'
+    // Maven pom metadata of the libraries bundled inside MagmaCore; nothing reads it at runtime.
+    exclude 'META-INF/maven/**'
     relocate 'com.magmaguy.easyminecraftgoals', 'com.magmaguy.betterfood.easyminecraftgoals'
     // Relocate the shaded MagmaCore so its static singleton (and config-folder resolution via
     // MagmaCore.getInstance().getRequestingPlugin()) is isolated per plugin. Without this, every
